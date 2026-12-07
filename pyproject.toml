@@ -14,7 +14,7 @@ dependencies = [
     "inflect==7.6.0",
     "irc==20.5.0",
     "munch==4.0.0",
-    "piccolo[postgres]==1.39.0",
+    "piccolo[postgres]==1.40.0",
     "pyyaml==6.0.3",
     "unidecode==1.4.0",
 ]
