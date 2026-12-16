@@ -393,7 +393,7 @@ requires-dist = [
     { name = "emoji", specifier = "==2.16.0" },
     { name = "expiringdict", specifier = "==1.2.2" },
     { name = "flake8", marker = "extra == 'dev'", specifier = "==7.5.0" },
-    { name = "flake8-annotations", marker = "extra == 'dev'", specifier = "==3.3.1" },
+    { name = "flake8-annotations", marker = "extra == 'dev'", specifier = "==3.3.2" },
     { name = "flake8-bugbear", marker = "extra == 'dev'", specifier = "==26.10.27" },
     { name = "flake8-docstrings-complete", marker = "extra == 'dev'", specifier = "==1.4.1" },
     { name = "flake8-modern-annotations", marker = "extra == 'dev'", specifier = "==1.6.0" },
@@ -491,14 +491,14 @@ wheels = [
 
 [[package]]
 name = "flake8-annotations"
-version = "3.3.1"
+version = "3.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "flake8" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/28/39/a19177e6db0a20d72b417965e03bafd32aaf079e5844d35c7521339e735d/flake8_annotations-3.3.1.tar.gz", hash = "sha256:7c2604896d2c35c80340ad5989a0fdd040636d2de8da29544988a57fede52b18", size = 15419, upload-time = "2026-10-29T23:43:38.237Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fa/b5/0e0d175f3392dbe047d2f0dcba51ab4e73c7cd3121ceaa576d4158ab2bf9/flake8_annotations-3.3.2.tar.gz", hash = "sha256:d9e4c3f344e4184fa5b53716c7c0fd6718f3d70f6b8c8e525f27bd31f2874f78", size = 15810, upload-time = "2026-12-12T17:29:21.232Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f4/2b/ef0b4b0927b9f3a7034d3a76ee6e150c4b40459a8704132793cac43537be/flake8_annotations-3.3.1-py3-none-any.whl", hash = "sha256:64c926ccce95da4f666db6b04a7bfc8892118671a2b10cc339bbba9acf91ca70", size = 17264, upload-time = "2026-10-29T23:43:36.898Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/e0/41eebe072a517fe0939a400aada61e4bd89881b889a557cee78886d00864/flake8_annotations-3.3.2-py3-none-any.whl", hash = "sha256:b4c5a5e6c5535e674320362c794558384402a5da76e1c29c8d0354c29bb5a9b6", size = 17786, upload-time = "2026-12-12T17:29:20.112Z" },
 ]
 
 [[package]]
