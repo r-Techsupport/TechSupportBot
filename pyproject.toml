@@ -4,7 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "aiocron==2.1",
-    "apscheduler==3.11.3",
+    "apscheduler==3.11.4",
     "bidict==0.24.1",
     "cryptography==50.0.2",
     "dateparser==1.5.0",
