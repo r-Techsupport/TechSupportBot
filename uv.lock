@@ -394,7 +394,7 @@ requires-dist = [
     { name = "expiringdict", specifier = "==1.2.2" },
     { name = "flake8", marker = "extra == 'dev'", specifier = "==7.5.0" },
     { name = "flake8-annotations", marker = "extra == 'dev'", specifier = "==3.3.1" },
-    { name = "flake8-bugbear", marker = "extra == 'dev'", specifier = "==26.10.27" },
+    { name = "flake8-bugbear", marker = "extra == 'dev'", specifier = "==26.12.21" },
     { name = "flake8-docstrings-complete", marker = "extra == 'dev'", specifier = "==1.4.1" },
     { name = "flake8-modern-annotations", marker = "extra == 'dev'", specifier = "==1.6.0" },
     { name = "flake8-variables-names", marker = "extra == 'dev'", specifier = "==0.0.6" },
@@ -503,15 +503,15 @@ wheels = [
 
 [[package]]
 name = "flake8-bugbear"
-version = "26.10.27"
+version = "26.12.21"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "attrs" },
     { name = "flake8" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7e/42/fb5947d70cf6a370d824ea60a79eacfa71729eef3084c0172c071c44e3bd/flake8_bugbear-26.10.27.tar.gz", hash = "sha256:2dbacb5149856a38ff539f21098ec5f1b70d8ebe0c87fe107dacda28a2d83955", size = 124849, upload-time = "2026-10-27T16:09:02.969Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f7/47/f31040157b0ee5166ed114c927fe49a981c139407a514e38324617cc56ab/flake8_bugbear-26.12.21.tar.gz", hash = "sha256:c3e4c8790e03e2a695aaacbed17b242aba8f0e9918ddd8f7533eeb56d26a32e1", size = 189176, upload-time = "2026-12-21T13:27:27.917Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cd/33/269ef2c8b6a8a1c9ba44555796da18820bcc1e862d1efe8cdc5d6bc3f92c/flake8_bugbear-26.10.27-py3-none-any.whl", hash = "sha256:84be4e7533f9e9e4c98c1fdadecddb9b527aaea32509f7779ce2e6ec79ba012d", size = 57117, upload-time = "2026-10-27T16:09:01.528Z" },
+    { url = "https://files.pythonhosted.org/packages/57/0c/70785024a562e70e15b7fb3ce95675868134e264851c7193000fa8bad075/flake8_bugbear-26.12.21-py3-none-any.whl", hash = "sha256:10bdc8a05815975c889670444368691be6f0841df6e32d8eea52387a9cb07ac1", size = 79198, upload-time = "2026-12-21T13:27:26.853Z" },
 ]
 
 [[package]]
