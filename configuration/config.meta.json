@@ -267,6 +267,10 @@
     "datatype": "list[discord.Role]",
     "description": "The list of role names able to control hangman games"
   },
+  "hangman_max_added_guesses": {
+    "datatype": "int",
+    "description": "The max number of extra guesses that can be added to a game"
+  },
   "honeypot_channels": {
     "datatype": "list[discord.TextChannel]",
     "description": "The list of channels that are honeypots"

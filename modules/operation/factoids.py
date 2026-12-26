@@ -3083,6 +3083,8 @@ class FactoidManager(cogs.BaseCog):
             message (discord.Message): The message object sent
         """
         # Do nothing if the extension is disabled
+        if not message.guild:
+            return
         if not self.extension_enabled(message.guild):
             return
 

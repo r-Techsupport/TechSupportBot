@@ -66,6 +66,7 @@
     "grab_allowed_channels": [],
     "grab_per_page": 3,
     "hangman_hangman_roles": [],
+    "hangman_max_added_guesses": 10,
     "honeypot_channels": [],
     "joke_apply_in_nsfw_channels": false,
     "joke_blacklisted_filters": ["explicit", "nsfw"],
