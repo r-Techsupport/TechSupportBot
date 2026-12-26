@@ -364,3 +364,31 @@ class XP(Table, tablename="user_xp"):
     guild_id: Varchar = Varchar(length=None, null=True, default=None)
     user_id: Varchar = Varchar(length=None, null=True, default=None)
     xp: Integer = Integer()
+
+
+class HangmanGames(Table, tablename="hangman_games"):
+    """Running hangman games, so they survive a restart.
+
+    Attributes:
+        pk (Serial): The automatic primary key
+        channel_id (Varchar): The ID of the channel, one game per channel
+        message_id (Varchar): The ID of the message showing the game
+        owner_id (Varchar): The ID of the member who started the game
+        word (Varchar): The word being guessed
+        guesses (Varchar): The comma separated guessed letters
+        word_guesses (Varchar): The comma separated wrong word guesses
+        step (Integer): The number of wrong guesses made
+        max_guesses (Integer): The number of wrong guesses allowed
+        added_guesses (Integer): The number of guesses added by the owner
+    """
+
+    pk: Serial = Serial(primary_key=True)
+    channel_id: Varchar = Varchar(length=None, unique=True)
+    message_id: Varchar = Varchar(length=None)
+    owner_id: Varchar = Varchar(length=None)
+    word: Varchar = Varchar(length=None)
+    guesses: Varchar = Varchar(length=None, default="")
+    word_guesses: Varchar = Varchar(length=None, default="")
+    step: Integer = Integer(default=0)
+    max_guesses: Integer = Integer(default=6)
+    added_guesses: Integer = Integer(default=0)

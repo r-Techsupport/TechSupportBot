@@ -204,14 +204,16 @@ class TechSupportBot(commands.Bot):
             console_only=True,
         )
 
-    async def on_error(self: Self, event_method: str) -> None:
+    async def on_error(
+        self: Self, event_method: str, *args: object, **kwargs: object
+    ) -> None:
         """Catches non-command errors and sends them to the error logger for processing.
 
         Args:
             event_method (str): the event method name associated with the error (eg. on_message)
         """
         _, exception, _ = sys.exc_info()
-        await self.bot.logger.send_log(
+        await self.logger.send_log(
             message=f"Bot error in {event_method}: {exception}",
             level=LogLevel.ERROR,
             exception=exception,

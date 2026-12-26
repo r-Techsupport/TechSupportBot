@@ -1,0 +1,825 @@
+{
+    "guild_id": "1040691832880906340",
+    "command_prefix": "$",
+    "logging_channel": "1060744822941556818",
+    "member_events_channel": "1060744822941556818",
+    "guild_events_channel": "1060744822941556818",
+    "moderation": {
+        "alert_channel": "1060744822941556818",
+        "max_warnings": 3
+    },
+    "nickname_filter": true,
+    "rate_limit": {
+        "enabled": false,
+        "commands": 4,
+        "time": 10
+    },
+    "private_channels": [],
+    "enabled_extensions": [
+        "animal",
+        "application",
+        "automod",
+        "autoreact",
+        "backup",
+        "bot",
+        "botinfo",
+        "burn",
+        "cats",
+        "chatgpt",
+        "commandcontrol",
+        "conch",
+        "config",
+        "correct",
+        "debug",
+        "dog",
+        "duck",
+        "dumpdbg",
+        "echo",
+        "embed",
+        "emoji",
+        "events",
+        "extension",
+        "factoids",
+        "flickr",
+        "gate",
+        "giphy",
+        "github",
+        "google",
+        "grab",
+        "hangman",
+        "hello",
+        "help",
+        "htd",
+        "hug",
+        "ipinfo",
+        "iss",
+        "joke",
+        "kanye",
+        "leave",
+        "lenny",
+        "linter",
+        "listen",
+        "logger",
+        "members",
+        "mock",
+        "moderator",
+        "modlog",
+        "modmail",
+        "news",
+        "nickname",
+        "nicknamefix",
+        "notes",
+        "poll",
+        "protect",
+        "purge",
+        "regular_tracking",
+        "regulars",
+        "relay",
+        "report",
+        "restart",
+        "role",
+        "roll",
+        "rules",
+        "set",
+        "slowmode",
+        "spotify",
+        "sync",
+        "translate",
+        "urban",
+        "voting",
+        "weather",
+        "who",
+        "whois",
+        "winerror",
+        "wolfram",
+        "wyr",
+        "xkcd"
+    ],
+    "enable_logging": true,
+    "extensions": {
+        "application": {
+            "management_channel": {
+                "comment": "Krol-application",
+                "value": "1070301641892433930"
+            },
+            "reminder_cron_config": {
+                "value": "* * * * *"
+            },
+            "notification_cron_config": {
+                "value": "* * * * *"
+            },
+            "application_message": {
+                "value": "Apply by clicking the button below, or running </apply:1149345260913311826>"
+            },
+            "application_role": {
+                "comment": "verified",
+                "value": "1040691832897679410"
+            },
+            "ping_role": {
+                "comment": "this role will be pinged",
+                "value": "1149691126161346670"
+            },
+            "manage_roles": {
+                "comment": "Trusted",
+                "value": [
+                    "1040691832897679418"
+                ]
+            },
+			"max_age": {
+                "value": 0
+            },
+            "notification_channels": {
+                "comment": "Krol-application, krol-loops",
+                "value": [
+                    "1070301641892433930"
+                ]
+            }
+        },
+        "automod": {
+            "alert_channel": {
+                "value": "1060744822941556818"
+            },
+            "banned_file_extensions": {
+                "value": [
+                    "exe",
+                    "msi"
+                ]
+            },
+            "bypass_roles": {
+                "value": [
+                    "Trusted"
+                ]
+            },
+            "channels": {
+                "value": [
+                    "1060744932412899388"
+                ]
+            },
+            "max_mentions": {
+                "value": 3
+            },
+            "string_map": {
+                "value": {
+                    "?8350": {
+                        "delete": false,
+                        "message": "Joke timeout",
+                        "mute": 5,
+                        "silent_punishment": true,
+                        "warn": false
+                    },
+                    "bad word": {
+                        "delete": false,
+                        "message": "bad words are bad",
+                        "mute": 0,
+                        "silent_punishment": false,
+                        "warn": false
+                    },
+                    "iobit": {
+                        "delete": true,
+                        "message": "IOBit is not recommended by our support team",
+                        "mute": 3600,
+                        "silent_punishment": false,
+                        "warn": false
+                    },
+                    "shit": {
+                        "delete": false,
+                        "message": "real bad words are bad",
+                        "mute": 0,
+                        "silent_punishment": false,
+                        "warn": true
+                    },
+                    "windowss 7": {
+                        "delete": false,
+                        "message": "If you might be using Windows 7, we cannot help with OS-related issues. We highly recommend you upgrade to Windows 10 or newer",
+                        "mute": 0,
+                        "regex": "(?i)(?:windows 7|win 7|win7|w7)",
+                        "silent_punishment": false,
+                        "warn": false
+                    },
+                    "?krol": {
+                        "delete": true,
+                        "message": ":middle_finger: :rofl:",
+                        "mute": 3600,
+                        "silent_punishment": true,
+                        "warn": false
+                    }
+                }
+            }
+        },
+        "duck": {
+            "allow_manipulation": {
+                "value": true
+            },
+            "cooldown": {
+                "datatype": "int",
+                "title": "Duck cooldown (seconds)",
+                "description": "The amount of time to wait between bef/bang messages",
+                "default": 5,
+                "value": 5
+            },
+            "hunt_channels": {
+                "datatype": "list",
+                "title": "DuckHunt Channel IDs",
+                "description": "The IDs of the channels the duck should appear in",
+                "default": [],
+                "value": [
+                    "1070301641892433930"
+                ]
+            },
+            "max_wait": {
+                "datatype": "int",
+                "title": "Max wait (hours)",
+                "description": "The maximum number of hours to wait between duck events",
+                "default": 4,
+                "value": 0.02
+            },
+            "min_wait": {
+                "datatype": "int",
+                "title": "Min wait (hours)",
+                "description": "The minimum number of hours to wait between duck events",
+                "default": 2,
+                "value": 0
+            },
+            "release_percentage": {
+                "value": 100
+            },
+            "spawn_user": {
+                "datatype": "int",
+                "title": "Allow user to spawn duck",
+                "description": "Set up who you want to allow to spawn a duck",
+                "default": [],
+                "value": [
+                    "336330968275353600"
+                ]
+            },
+            "success_rate": {
+                "datatype": "int",
+                "title": "Success rate (percent %)",
+                "description": "The success rate of bef/bang messages",
+                "default": 50,
+                "value": 100
+            },
+            "timeout": {
+                "datatype": "int",
+                "title": "Duck timeout (seconds)",
+                "description": "The amount of time before the duck disappears",
+                "default": 60,
+                "value": 60
+            }
+        },
+        "dumpdbg": {
+            "roles": {
+                "datatype": "list",
+                "title": "Permitted roles",
+                "description": "Roles permitted to use this command",
+                "default": [
+                    "super op"
+                ],
+                "value": [
+                    "super op"
+                ]
+            }
+        },
+        "embed": {
+            "embed_roles": {
+                "datatype": "list",
+                "title": "Allowed embed roles",
+                "description": "The list of role names able to use the embed commands",
+                "default": [],
+                "value": [
+                    "Code Maintainer"
+                ]
+            }
+        },
+        "factoids": {
+            "admin_roles": {
+                "value": [
+                    "Trusted"
+                ]
+            },
+            "disable_embeds": {
+                "datatype": "bool",
+                "title": "Force disable embeds, for debug purposes",
+                "description": "This will force all factoids to not use embeds.",
+                "default": false,
+                "value": false
+            },
+            "manage_roles": {
+                "value": [
+                    "Code Maintainer"
+                ]
+            },
+            "prefix": {
+                "datatype": "str",
+                "title": "Factoid Prefix",
+                "description": "Prefix for calling factoids",
+                "default": "?",
+                "value": "$"
+            },
+            "restricted_list": {
+                "value": [
+                    "1060744932412899388"
+                ]
+            }
+        },
+        "gate": {
+            "channel": {
+                "datatype": "int",
+                "title": "Server Gate Channel ID",
+                "description": "The ID of the channel the gate is in",
+                "default": null,
+                "value": "1070301641892433930"
+            },
+            "delete_wait": {
+                "datatype": "int",
+                "title": "Welcome message delete time",
+                "description": "The amount of time to wait (in seconds) before deleting the welcome message",
+                "default": 60,
+                "value": 60
+            },
+            "intro_message": {
+                "datatype": "str",
+                "title": "Server Gate intro message",
+                "description": "The message that's sent when running the intro message command",
+                "default": "Welcome to our server! \ud83d\udc4b Please read the rules then type agree below to verify yourself",
+                "value": "Welcome to our server! \ud83d\udc4b Please read the rules then type agree below to verify yourself"
+            },
+            "roles": {
+                "datatype": "list",
+                "title": "Roles to add",
+                "description": "The list of roles to add after user is verified",
+                "default": [],
+                "value": [
+                    "Trusted"
+                ]
+            },
+            "verify_text": {
+                "datatype": "str",
+                "title": "Verification text",
+                "description": "The case-insensitive text the user should type to verify themselves",
+                "default": "agree",
+                "value": "agree"
+            },
+            "welcome_message": {
+                "datatype": "str",
+                "title": "Server Gate welcome message",
+                "description": "The message to send to the user after they are verified",
+                "default": "You are now verified! Welcome to the server!",
+                "value": "You are now verified! Welcome to the server!"
+            }
+        },
+        "google": {
+            "max_responses": {
+                "datatype": "int",
+                "title": "Max Responses",
+                "description": "The max amount of responses per embed page",
+                "default": 1,
+                "value": 1
+            }
+        },
+        "grab": {
+            "per_page": {
+                "datatype": "int",
+                "title": "Grabs per page",
+                "description": "The number of grabs per page when retrieving all grabs",
+                "default": 3,
+                "value": 3
+            },
+            "allowed_channels": {
+                "datatype": "list",
+                "title": "List of allowed channels",
+                "description": "The list of channels to enable the grabs plugin",
+                "default": [],
+                "value": []
+            }
+        },
+        "hangman": {
+            "hangman_roles": {
+                "datatype": "list",
+                "title": "Hangman admin roles",
+                "description": "The list of role names able to control hangman games",
+                "default": [],
+                "value": [
+                    "Code Reviewer"
+                ]
+            }
+        },
+        "joke": {
+            "blacklisted_filters": {
+                "datatype": "bool",
+                "title": "Politically correct jokes only",
+                "description": "True only politically correct jokes should be shown (non-racist/non-sexist)",
+                "default": true,
+                "value": [
+                    "nsfw",
+                    "explicit"
+                ]
+            },
+            "pc_jokes": {
+                "datatype": "bool",
+                "title": "Politically correct jokes only",
+                "description": "True only politically correct jokes should be shown (non-racist/non-sexist)",
+                "default": true,
+                "value": false
+            }
+        },
+        "kanye": {
+            "channel": {
+                "datatype": "int",
+                "title": "Kanye Channel ID",
+                "description": "The ID of the channel the Kanye West quote should appear in",
+                "default": null,
+                "value": null
+            },
+            "max_wait": {
+                "datatype": "int",
+                "title": "Max wait (hours)",
+                "description": "The minimum number of hours to wait between Kanye events",
+                "default": 48,
+                "value": 48
+            },
+            "min_wait": {
+                "datatype": "int",
+                "title": "Min wait (hours)",
+                "description": "The minimum number of hours to wait between Kanye events",
+                "default": 24,
+                "value": 24
+            }
+        },
+        "logger": {
+            "channel_map": {
+                "datatype": "dict",
+                "title": "Mapping of channel ID's",
+                "description": "Input Channel ID to Logging Channel ID mapping",
+                "default": {},
+                "value": {
+                    "1060744932412899388": "1060744822941556818"
+                }
+            }
+        },
+        "moderator": {
+            "ban_delete_duration": {
+                "value": 7
+            },
+            "immune_roles": {
+                "value": [
+                    "Trusted",
+                    "asdf"
+                ]
+            }
+        },
+        "modlog": {
+            "alert_channel": {
+                "value": "1265412400065155255"
+            }
+        },
+        "modmail": {
+            "aliases": {
+                "datatype": "dict",
+                "title": "Mapping of channel ID's",
+                "description": "Input Channel ID to Logging Channel ID mapping",
+                "default": {},
+                "value": {
+                    "support": "boo you stink"
+                }
+            },
+            "automatic_rejections": {
+                "value": {
+                    "^.{1,10}$": "Too short bruv"
+                }
+            },
+            "automatic_responses": {
+                "datatype": "dict",
+                "value": {
+                    "^.{1,10}$": "Too short bruv"
+                }
+            },
+            "modmail_roles": {
+                "datatype": "list",
+                "value": [
+                    1109544589272043620
+                ]
+            },
+            "roles_to_ping": {
+                "datatype": "list",
+                "value": [
+                    1123976821269082193
+                ]
+            },
+            "thread_creation_message": {
+                "value": "Test\nTest line 2"
+            }
+        },
+        "news": {
+            "category": {
+                "datatype": "str",
+                "title": "Category",
+                "description": "The category to use when receiving cronjob headlines",
+                "default": null,
+                "value": null
+            },
+            "channel": {
+                "datatype": "int",
+                "title": "Daily News Channel ID",
+                "description": "The ID of the channel the news should appear in",
+                "default": null,
+                "value": 1060744932412899388
+            },
+            "country": {
+                "datatype": "string",
+                "title": "Country code",
+                "description": "Country code to receive news for (example: US)",
+                "default": "US",
+                "value": "US"
+            },
+            "cron_config": {
+                "datatype": "string",
+                "title": "Cronjob config for news",
+                "description": "Crontab syntax for executing news events (example: 0 17 * * *)",
+                "default": "0 17 * * *",
+                "value": "0 17 * * *"
+            }
+        },
+        "paste": {
+            "bypass_roles": {
+                "value": [
+                    "Code Reviewer"
+                ]
+            },
+            "channels": {
+                "value": [
+                    "1060744932412899388"
+                ]
+            },
+            "length_limit": {
+                "value": 750
+            },
+            "paste_footer_message": {
+                "value": "Note: Long messages are automatically pasted to prevent walls of text"
+            }
+        },
+        "protect": {
+            "channels": {
+                "datatype": "list",
+                "title": "Protected channels",
+                "description": "The list of channel ID's associated with the channels to auto-protect",
+                "default": [],
+                "value": [
+                    "1060744932412899388"
+                ]
+            },
+            "bypass_roles": {
+                "datatype": "list",
+                "title": "Bypassed role names",
+                "description": "The list of role names associated with bypassed roles by the auto-protect",
+                "default": [],
+                "value": []
+            },
+            "immune_roles": {
+                "datatype": "list",
+                "title": "Immune role names",
+                "description": "The list of role names that are immune to protect commands",
+                "default": [],
+                "value": []
+            },
+            "bypass_ids": {
+                "datatype": "list",
+                "title": "Bypassed member ID's",
+                "description": "The list of member ID's associated with bypassed members by the auto-protect",
+                "default": [],
+                "value": []
+            },
+            "length_limit": {
+                "datatype": "int",
+                "title": "Max length limit",
+                "description": "The max char limit on messages before they trigger an action by auto-protect",
+                "default": 500,
+                "value": 500
+            },
+            "string_map": {
+                "datatype": "dict",
+                "title": "Keyword string map",
+                "description": "Mapping of keyword strings to data defining the action taken by auto-protect",
+                "default": {},
+                "value": {}
+            },
+            "banned_file_extensions": {
+                "datatype": "dict",
+                "title": "List of banned file types",
+                "description": "A list of all file extensions to be blocked and have a auto warning issued",
+                "default": [],
+                "value": []
+            },
+            "alert_channel": {
+                "datatype": "int",
+                "title": "Alert channel ID",
+                "description": "The ID of the channel to send auto-protect alerts to",
+                "default": null,
+                "value": null
+            },
+            "max_mentions": {
+                "datatype": "int",
+                "title": "Max message mentions",
+                "description": "Max number of mentions allowed in a message before triggering auto-protect",
+                "default": 3,
+                "value": 3
+            },
+            "max_warnings": {
+                "datatype": "int",
+                "title": "Max Warnings",
+                "description": "The amount of warnings a user should be banned on",
+                "default": 3,
+                "value": 3
+            },
+            "ban_delete_duration": {
+                "datatype": "int",
+                "title": "Ban delete duration (days)",
+                "description": "The amount of days to delete messages for a user after they are banned",
+                "default": 7,
+                "value": 7
+            },
+            "max_purge_amount": {
+                "datatype": "int",
+                "title": "Max Purge Amount",
+                "description": "The max amount of messages allowed to be purged in one command",
+                "default": 50,
+                "value": 50
+            },
+            "paste_footer_message": {
+                "datatype": "str",
+                "title": "The linx embed footer",
+                "description": "The message used on the footer of the large message paste URL",
+                "default": "Note: Long messages are automatically pasted",
+                "value": "Note: Long messages are automatically pasted"
+            }
+        },
+        "purge": {
+            "max_purge_amount": {
+                "value": 100
+            }
+        },
+        "report": {
+            "alert_channel": {
+                "value": "1265412400065155255"
+            }
+        },
+        "role": {
+            "all_assignable_roles": {
+                "datatype": "list",
+                "title": "All roles people can assign themselves",
+                "description": "The list of roles by name that people can assign themselves",
+                "default": [],
+                "value": [
+                    "Trusted",
+                    "Helper",
+                    "Regular",
+                    "--",
+                    "ApplicantPings",
+                    "Modmail Pings",
+                    "asdf"
+                ]
+            },
+            "allow_all_assign": {
+                "datatype": "list",
+                "title": "The list of roles allowed to use /role self",
+                "description": "The list of roles that are allowed to assign themselves roles",
+                "default": [],
+                "value": [
+                    "Code Reviewer"
+                ]
+            },
+            "allow_self_assign": {
+                "datatype": "list",
+                "title": "The list of roles allowed to use /role self",
+                "description": "The list of roles that are allowed to assign themselves roles",
+                "default": [],
+                "value": [
+                    "Trusted"
+                ]
+            },
+            "self_assign_map": {
+                "value": {
+                    "1109544589272043620": [
+                        "1040691832914464901",
+                        "1040691832897679411"
+                    ],
+                    "1040691832914464901": [
+                        "1109544589272043620"
+                    ]
+                }
+            }
+        },
+        "urban": {
+            "max_responses": {
+                "datatype": "int",
+                "title": "Max Responses",
+                "description": "The max amount of responses per embed page",
+                "default": 1,
+                "value": 1
+            }
+        },
+        "voting": {
+            "votes_channel_id": {
+                "value": "1220254705700044800"
+            },
+            "ping_role_id": {
+                "value": "1149691126161346670"
+            }
+        },
+        "notes": {
+            "note_bypass": {
+                "datatype": "list",
+                "title": "Note bypass list",
+                "description": "A list of roles that shouldn't have notes set or the note roll assigned",
+                "default": [
+                    "Moderator"
+                ],
+                "value": [
+                    "super op",
+                    "Moderator+",
+                    "Moderator"
+                ]
+            },
+            "note_readers": {
+                "datatype": "list",
+                "title": "Note Reader Roles",
+                "description": "Users with roles in this list will be able to use whois",
+                "default": [],
+                "value": [
+                    "Code Maintainer"
+                ]
+            },
+            "note_role": {
+                "datatype": "int",
+                "title": "Note role",
+                "description": "The name of the role to be added when a note is added to a user",
+                "default": null,
+                "value": "--"
+            },
+            "note_writers": {
+                "dataype": "list",
+                "title": "Note Writer Roles",
+                "description": "Users with roles in this list will be able to create or delete notes",
+                "default": [],
+                "value": [
+                    "Code Maintainer"
+                ]
+            }
+        },
+        "who": {
+            "note_bypass": {
+                "datatype": "list",
+                "title": "Note bypass list",
+                "description": "A list of roles that shouldn't have notes set or the note roll assigned",
+                "default": [
+                    "Moderator"
+                ],
+                "value": [
+                    "super op",
+                    "Moderator+",
+                    "Moderator"
+                ]
+            },
+            "note_readers": {
+                "datatype": "list",
+                "title": "Note Reader Roles",
+                "description": "Users with roles in this list will be able to use whois",
+                "default": [],
+                "value": [
+                    "Code Maintainer"
+                ]
+            },
+            "note_role": {
+                "datatype": "int",
+                "title": "Note role",
+                "description": "The name of the role to be added when a note is added to a user",
+                "default": null,
+                "value": "--"
+            },
+            "note_writers": {
+                "dataype": "list",
+                "title": "Note Writer Roles",
+                "description": "Users with roles in this list will be able to create or delete notes",
+                "default": [],
+                "value": [
+                    "Code Maintainer"
+                ]
+            }
+        },
+        "autoreact": {
+            "react_map": {
+                "datatype": "dict",
+                "title": "Mapping of phrases",
+                "description": "Lowercase phrase to reaction wanted",
+                "default": {
+                    "hello": "\ud83d\udc4b"
+                },
+                "value": {
+                    "hello": "<:KUMO:1130202427598065684>",
+                    "moon": "\ud83c\udf19",
+                    "Good morning, beautiful people": "\ud83d\udc4b"
+                }
+            }
+        }
+    }
+}

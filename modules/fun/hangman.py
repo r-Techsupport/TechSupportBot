@@ -2,20 +2,27 @@
 
 from __future__ import annotations
 
+import asyncio
+import collections
 import datetime
 import uuid
 from typing import TYPE_CHECKING, Self
 
+import aiohttp
 import discord
 from discord import app_commands
 
 import configuration
 import ui
-from core import auxiliary, cogs
-from modules.moderation import featureban
+from botlogging import LogContext, LogLevel
+from core import auxiliary, cogs, moderation
+from database import schema
+from modules.moderation import automod, featureban, moderator, modlog
 
 if TYPE_CHECKING:
     import bot
+
+DICTIONARY_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/"
 
 
 async def setup(bot: bot.TechSupportBot) -> None:
@@ -119,6 +126,9 @@ class HangmanGame:
             raise ValueError("valid word must be provided")
         self.word = word
         self.guesses = set()
+        self.word_guesses = set()
+        self.solved = False
+        self.added_guesses = 0
         self.step = 0
         self.max_guesses = max_guesses
         self.started = datetime.datetime.utcnow()
@@ -132,7 +142,8 @@ class HangmanGame:
         """
         state = ""
         for letter in self.word:
-            value = letter if letter.lower() in self.guesses else "_"
+            shown = self.solved or letter.lower() in self.guesses
+            value = letter if shown else "_"
             state += f" {value} "
 
         return state
@@ -175,6 +186,27 @@ class HangmanGame:
 
         return found
 
+    def guess_word(self: Self, word: str) -> bool:
+        """Registers a guess of the entire word. A wrong guess costs one guess
+
+        Args:
+            word (str): The word being guessed
+
+        Raises:
+            RuntimeError: Raised if the game is finished
+
+        Returns:
+            bool: True if the word is correct, False if it isn't
+        """
+        if self.finished:
+            raise RuntimeError("this game is finished")
+        if word.lower() == self.word.lower():
+            self.solved = True
+        else:
+            self.word_guesses.add(word.lower())
+            self.step += 1
+        return self.solved
+
     @property
     def finished(self: Self) -> bool:
         """
@@ -190,7 +222,7 @@ class HangmanGame:
         """
         if self.step < 0 or self.step >= self.max_guesses:
             return True
-        if all(letter in self.guesses for letter in self.word):
+        if self.solved or all(letter in self.guesses for letter in self.word):
             return True
         return False
 
@@ -252,6 +284,7 @@ class HangmanGame:
                 current maximum allowed guesses.
         """
         self.max_guesses += num_guesses
+        self.added_guesses += num_guesses
 
 
 async def can_stop_game(interaction: discord.Interaction) -> bool:
@@ -314,6 +347,69 @@ class HangmanCog(cogs.BaseCog):
     def __init__(self: Self, bot: bot.TechSupportBot) -> None:
         super().__init__(bot)
         self.games = {}
+        # Stops redraws and guess updates from touching a game message at once
+        self.locks = collections.defaultdict(asyncio.Lock)
+        self.save_locks = collections.defaultdict(asyncio.Lock)
+
+    async def cog_load(self: Self) -> None:
+        """Restores the games that were running before a restart"""
+        for row in await schema.HangmanGames.objects():
+            try:
+                owner = await self.bot.fetch_user(int(row.owner_id))
+            except discord.HTTPException:
+                continue
+
+            game = HangmanGame(word=row.word, max_guesses=row.max_guesses)
+            game.guesses = set(filter(None, row.guesses.split(",")))
+            game.word_guesses = set(filter(None, row.word_guesses.split(",")))
+            game.step = row.step
+            game.added_guesses = row.added_guesses
+
+            channel_id = int(row.channel_id)
+            channel = self.bot.get_partial_messageable(channel_id)
+            self.games[channel_id] = {
+                "user": owner,
+                "game": game,
+                "message": channel.get_partial_message(int(row.message_id)),
+            }
+
+    async def save_game(self: Self, channel_id: int) -> None:
+        """Makes the database match the game in memory for a channel.
+        The row is removed if the channel no longer has a game
+
+        Args:
+            channel_id (int): The channel to save
+        """
+        async with self.save_locks[channel_id]:
+            table = schema.HangmanGames
+            try:
+                row = (
+                    await table.objects()
+                    .where(table.channel_id == str(channel_id))
+                    .first()
+                )
+                game_data = self.games.get(channel_id)
+                if not game_data:
+                    if row:
+                        await row.remove()
+                    return
+
+                game = game_data["game"]
+                row = row or table(channel_id=str(channel_id))
+                row.message_id = str(game_data["message"].id)
+                row.owner_id = str(game_data["user"].id)
+                row.word = game.word
+                row.guesses = ",".join(game.guesses)
+                row.word_guesses = ",".join(game.word_guesses)
+                row.step = game.step
+                row.max_guesses = game.max_guesses
+                row.added_guesses = game.added_guesses
+                await row.save()
+            except Exception as exc:  # A database problem shouldn't stop the game
+                await self.bot.logger.send_log(
+                    message=f"Could not save the hangman game: {exc}",
+                    level=LogLevel.WARNING,
+                )
 
     hangman_app_group: app_commands.Group = app_commands.Group(
         name="hangman",
@@ -378,6 +474,21 @@ class HangmanCog(cogs.BaseCog):
             )
             return
 
+        violation = self.find_violation(interaction, word)
+        if violation:
+            await interaction.response.send_message(
+                "Your word was flagged by automod. Please choose a different word.",
+                ephemeral=True,
+            )
+            await self.punish_violation(interaction, word, violation)
+            return
+
+        if not await self.is_real_word(word):
+            await interaction.response.send_message(
+                "That word isn't in the dictionary.", ephemeral=True
+            )
+            return
+
         view = None
         game_data = self.games.get(interaction.channel_id)
         if game_data:
@@ -418,8 +529,8 @@ class HangmanCog(cogs.BaseCog):
             "user": interaction.user,
             "game": game,
             "message": message,
-            "last_guesser": None,
         }
+        await self.save_game(interaction.channel_id)
 
         embed = auxiliary.prepare_confirm_embed(
             f"The Hangman game has started with the word: `{word}`"
@@ -429,17 +540,141 @@ class HangmanCog(cogs.BaseCog):
         else:
             await interaction.followup.send(embed=embed, ephemeral=True)
 
+    async def is_real_word(self: Self, word: str) -> bool:
+        """Checks a word against the free dictionary API
+
+        Args:
+            word (str): The word to look up. Must already be alphabetic
+
+        Returns:
+            bool: False only if the API says the word doesn't exist.
+                True if it exists, or if the API can't be reached
+        """
+        # Short timeout, since Discord needs a response within 3 seconds
+        timeout = aiohttp.ClientTimeout(total=2)
+        try:
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(f"{DICTIONARY_API_URL}{word.lower()}") as reply:
+                    return reply.status != 404
+        except (aiohttp.ClientError, asyncio.TimeoutError):
+            return True
+
+    def find_violation(
+        self: Self, interaction: discord.Interaction, word: str
+    ) -> automod.AutoModAction | None:
+        """Runs a hangman word through the automod string checks
+
+        Args:
+            interaction (discord.Interaction): The interaction that started the game
+            word (str): The word to check
+
+        Returns:
+            automod.AutoModAction | None: The action to take, or None if the word is fine
+        """
+        guild = interaction.guild
+        if "moderation.automod" not in configuration.get_config_entry(
+            guild.id, "core_enabled_extensions"
+        ):
+            return None
+
+        bypass = configuration.get_config_entry(guild.id, "automod_bypass_roles")
+        role_names = [role.name.lower() for role in interaction.user.roles]
+        if any(name.lower() in role_names for name in bypass):
+            return None
+
+        return automod.process_automod_violations(
+            automod.run_only_string_checks(guild, word)
+        )
+
+    async def punish_violation(
+        self: Self,
+        interaction: discord.Interaction,
+        word: str,
+        result: automod.AutoModAction,
+    ) -> None:
+        """Applies the automod punishment for a flagged hangman word
+
+        Args:
+            interaction (discord.Interaction): The interaction that started the game
+            word (str): The flagged word
+            result (automod.AutoModAction): The punishment automod recommends
+        """
+        guild = interaction.guild
+        user = interaction.user
+        channel = interaction.channel
+
+        # Same rule as automod: don't punish users who outrank the bot
+        if user.top_role >= guild.me.top_role:
+            return
+
+        async def log(action: str, expires_at: datetime.datetime = None) -> None:
+            await modlog.log_action(
+                bot=self.bot,
+                action_type=action,
+                guild=guild,
+                member=user,
+                channel=channel,
+                reason=result.violation_string,
+                data=f"**Violating hangman word:** {word}",
+                expires_at=expires_at,
+            )
+
+        if result.mute:
+            duration = datetime.timedelta(seconds=result.mute_duration)
+            await moderation.mute_user(
+                user=user, reason=result.violation_string, duration=duration
+            )
+            await log("timeout", datetime.datetime.now(datetime.UTC) + duration)
+
+        ban = False
+        if result.warn:
+            count = len(await moderation.get_all_warnings(self.bot, user, guild)) + 1
+            result.violation_string += f" ({count} total warnings)"
+            await moderation.warn_user(
+                self.bot, user, guild.me, result.violation_string
+            )
+            await log("warn")
+            ban = count >= configuration.get_config_entry(
+                guild.id, "moderation_max_warnings"
+            )
+
+        if not result.mute and not result.warn:
+            await log("automod notice")
+
+        if not result.be_silent:
+            embed = moderator.generate_response_embed(
+                user, "ban" if ban else result.action_string, result.violation_string
+            )
+            await channel.send(content=user.mention, embed=embed)
+            try:
+                await user.send(embed=embed)
+            except discord.Forbidden:
+                await self.bot.logger.send_log(
+                    message=f"Could not DM {user} about being automodded",
+                    level=LogLevel.WARNING,
+                    context=LogContext(guild=guild, channel=channel),
+                )
+
+        if ban:
+            days = configuration.get_config_entry(
+                guild.id, "moderator_ban_delete_duration"
+            )
+            await moderation.ban_user(
+                guild, user, delete_seconds=days * 86400, reason=result.violation_string
+            )
+            await log("ban")
+
     @hangman_app_group.command(
         name="guess",
-        description="Guesses a letter for the current hangman game",
+        description="Guess a letter or the whole word",
         extras={"ephemeral_error": True},
     )
-    async def guess(self: Self, interaction: discord.Interaction, letter: str) -> None:
+    async def guess(self: Self, interaction: discord.Interaction, guess: str) -> None:
         """Discord command to guess a letter in a running hangman game
 
         Args:
             interaction (discord.Interaction): The context in which the command was run in
-            letter (str): The letter the user is trying to guess
+            guess (str): The letter or word the user is trying to guess
         """
         game_data = self.games.get(interaction.channel.id)
         if not game_data:
@@ -451,42 +686,97 @@ class HangmanCog(cogs.BaseCog):
             )
             return
 
-        if interaction.user == game_data.get("user"):
+        if interaction.user == game_data["user"]:
             await interaction.response.send_message(
                 embed=auxiliary.prepare_deny_embed(
-                    "You cannot guess letters because you started this game!"
+                    "You cannot guess because you started this game!"
                 ),
                 ephemeral=True,
             )
             return
 
-        if len(letter) > 1 or not letter.isalpha():
+        if not guess.isalpha():
             await interaction.response.send_message(
-                embed=auxiliary.prepare_deny_embed("You can only guess a letter"),
+                embed=auxiliary.prepare_deny_embed("You can only guess letters"),
                 ephemeral=True,
             )
             return
 
-        game = game_data.get("game")
-        if game.guessed(letter):
+        violation = self.find_violation(interaction, guess)
+        if violation:
+            await interaction.response.send_message(
+                embed=auxiliary.prepare_deny_embed("Your guess was flagged by automod"),
+                ephemeral=True,
+            )
+            await self.punish_violation(interaction, guess, violation)
+            return
+
+        game = game_data["game"]
+        is_word = len(guess) > 1
+        if is_word and len(guess) != len(game.word):
             await interaction.response.send_message(
                 embed=auxiliary.prepare_deny_embed(
-                    "That letter has already been guessed"
+                    f"Word guesses must be {len(game.word)} letters long"
                 ),
                 ephemeral=True,
             )
             return
+        if guess.lower() in game.word_guesses if is_word else game.guessed(guess):
+            await interaction.response.send_message(
+                embed=auxiliary.prepare_deny_embed("That has already been guessed"),
+                ephemeral=True,
+            )
+            return
 
-        correct = game.guess(letter)
-        embed = await self.generate_game_embed(interaction, game, game_data.get("user"))
-        message = game_data.get("message")
-        await message.edit(embed=embed)
+        if is_word:
+            correct = game.guess_word(guess)
+            content = f"`{guess}` is {'correct' if correct else 'not the word'}"
+        else:
+            correct = game.guess(guess)
+            content = f"Found `{guess}`" if correct else f"Letter `{guess}` not in word"
 
-        content = f"Found `{letter}`" if correct else f"Letter `{letter}` not in word"
-        if game.finished:
-            content = f"{content} - game finished! The word was {game.word}"
-            del self.games[interaction.channel.id]
-        await interaction.response.send_message(content=content)
+        if not game.finished:
+            await interaction.response.send_message(content=content)
+            await self.update_game_message(interaction, game_data)
+            return
+
+        # Remove a finished game before the first await, so a second guess
+        # arriving now can't reach it
+        del self.games[interaction.channel.id]
+        result = "You lost!" if game.failed else "You won!"
+        content = f"{content}\n**{result}** The word was `{game.word}`"
+
+        # Redraw the finished game at the bottom of the channel
+        embed = await self.generate_game_embed(interaction, game, game_data["user"])
+        await interaction.response.send_message(content=content, embed=embed)
+        async with self.locks[interaction.channel.id]:
+            try:
+                await game_data["message"].delete()
+            except discord.NotFound:
+                pass
+        await self.save_game(interaction.channel.id)
+
+    async def update_game_message(
+        self: Self, interaction: discord.Interaction, game_data: dict
+    ) -> None:
+        """Edits the game message, sending a new one if it has been deleted
+
+        Args:
+            interaction (discord.Interaction): The interaction changing the game
+            game_data (dict): The stored data of the game
+        """
+        async with self.locks[interaction.channel.id]:
+            # The game may have finished while we waited
+            if self.games.get(interaction.channel.id) is not game_data:
+                return
+            embed = await self.generate_game_embed(
+                interaction, game_data["game"], game_data["user"]
+            )
+            try:
+                await game_data["message"].edit(embed=embed)
+            except discord.NotFound:
+                game_data["message"] = await interaction.channel.send(embed=embed)
+        await self.save_game(interaction.channel.id)
 
     async def generate_game_embed(
         self: Self,
@@ -516,7 +806,7 @@ class HangmanCog(cogs.BaseCog):
         guess_command = f"</hangman guess:{interaction.data['id']}>"
         embed = discord.Embed(
             title=f"`{hangman_word}`",
-            description=f"Use {guess_command} to guess a letter.\n\n```{hangman_drawing}```",
+            description=f"Use {guess_command} to guess a letter or word.\n\n```{hangman_drawing}```",
         )
 
         if game.failed:
@@ -532,13 +822,20 @@ class HangmanCog(cogs.BaseCog):
                 value="\u200b",
                 inline=False,
             )
+            footer_text = f"Game started by {owner}"
+
+        # Shown during the game and on the game over screen
+        embed.add_field(
+            name="Guessed Letters",
+            value=", ".join(sorted(game.guesses)) or "None",
+            inline=False,
+        )
+        if game.word_guesses:
             embed.add_field(
-                name="Guessed Letters",
-                value=", ".join(game.guesses) or "None",
+                name="Wrong Words",
+                value=", ".join(sorted(game.word_guesses))[:1024],
                 inline=False,
             )
-
-            footer_text = f"Game started by {owner}"
 
         embed.set_footer(text=footer_text)
         return embed
@@ -566,17 +863,22 @@ class HangmanCog(cogs.BaseCog):
             return
 
         await interaction.response.defer()
-        old_message = game_data.get("message")
-        try:
-            await old_message.delete()
-        except discord.errors.NotFound:
-            pass
-
-        embed = await self.generate_game_embed(
-            interaction, game_data.get("game"), game_data.get("user")
-        )
-        new_message = await interaction.followup.send(embed=embed, wait=True)
-        game_data["message"] = new_message
+        async with self.locks[interaction.channel.id]:
+            if self.games.get(interaction.channel.id) is not game_data:
+                await interaction.followup.send("That game has already ended.")
+                return
+            old_message = game_data["message"]
+            embed = await self.generate_game_embed(
+                interaction, game_data["game"], game_data["user"]
+            )
+            game_data["message"] = await interaction.followup.send(
+                embed=embed, wait=True
+            )
+            try:
+                await old_message.delete()
+            except discord.NotFound:
+                pass
+        await self.save_game(interaction.channel.id)
 
     @app_commands.check(can_stop_game)
     @hangman_app_group.command(
@@ -628,6 +930,7 @@ class HangmanCog(cogs.BaseCog):
         word = getattr(game, "word", "???")
 
         del self.games[interaction.channel.id]
+        await self.save_game(interaction.channel.id)
         await view.message.edit(
             embed=auxiliary.prepare_confirm_embed(
                 "The game in this channel has been ended."
@@ -683,7 +986,19 @@ class HangmanCog(cogs.BaseCog):
             )
             return
 
-        game = game_data.get("game")
+        game = game_data["game"]
+        limit = configuration.get_config_entry(
+            interaction.guild.id, "hangman_max_added_guesses"
+        )
+        allowed = max(limit - game.added_guesses, 0)
+        if number_of_guesses > allowed:
+            await interaction.response.send_message(
+                embed=auxiliary.prepare_deny_embed(
+                    f"You can only add {allowed} more guesses to this game."
+                ),
+                ephemeral=True,
+            )
+            return
 
         # Add the new guesses
         game.add_guesses(number_of_guesses)
@@ -697,6 +1012,4 @@ class HangmanCog(cogs.BaseCog):
         )
 
         # Update the game embed
-        embed = await self.generate_game_embed(interaction, game, game_data.get("user"))
-        message = game_data.get("message")
-        await message.edit(embed=embed)
+        await self.update_game_message(interaction, game_data)
