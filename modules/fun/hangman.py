@@ -811,10 +811,10 @@ class HangmanCog(cogs.BaseCog):
 
         if game.failed:
             embed.color = discord.Color.red()
-            footer_text = f"Game over! The word was `{game.word}`!"
+            footer_text = f"Game over! The word was {game.word}. Game started by {owner}"
         elif game.finished:
             embed.color = discord.Color.green()
-            footer_text = "Word guessed! Nice job!"
+            footer_text = f"Word guessed! Nice job! Game started by {owner}"
         else:
             embed.color = discord.Color.gold()
             embed.add_field(
@@ -936,11 +936,24 @@ class HangmanCog(cogs.BaseCog):
                 "The game in this channel has been ended."
             )
         )
-        await interaction.channel.send(
-            embed=auxiliary.prepare_confirm_embed(
-                f"This game is now finished. The word was: `{word}`"
+        # Redraw the stopped game at the bottom of the channel
+        embed = await self.generate_game_embed(interaction, game, game_data["user"])
+        embed.remove_field(0)  # Remaining guesses
+        embed.color = discord.Color.light_grey()
+        embed.set_footer(
+            text=(
+                f"Game stopped by {interaction.user}. "
+                f"Game started by {game_data['user']}"
             )
         )
+        await interaction.channel.send(
+            content=f"**Game stopped.** The word was `{word}`", embed=embed
+        )
+        async with self.locks[interaction.channel.id]:
+            try:
+                await game_data["message"].delete()
+            except discord.NotFound:
+                pass
 
     @hangman_app_group.command(
         name="add_guesses",
