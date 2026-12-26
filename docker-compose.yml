@@ -40,6 +40,3 @@ networks:
     ipam:
       config:
         - subnet: 10.167.53.0/24
-
-volumes:
-  pgdata:
