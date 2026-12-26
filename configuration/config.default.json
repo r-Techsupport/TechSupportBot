@@ -16,7 +16,7 @@
     "automod_max_mentions": 3,
     "automod_string_map": {},
     "autoreact_react_map": {"hello": "👋"},
-    "core_command_prefix": "$",
+    "core_command_prefix": ".",
     "core_enable_logging": true,
     "core_enabled_extensions": ["administration.config", "administration.extension"],
     "core_guild_events_channel": "",

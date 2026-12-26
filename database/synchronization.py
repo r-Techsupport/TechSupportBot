@@ -315,8 +315,7 @@ async def inspect_schema(connection: asyncpg.Connection) -> dict[str, TableSpec]
         "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' ORDER BY c.relname"
     )
     actual = {row["relname"]: TableSpec() for row in names}
-    columns = await connection.fetch(
-        """
+    columns = await connection.fetch("""
         SELECT c.relname, a.attname, format_type(a.atttypid,a.atttypmod) AS type,
                a.attnotnull, a.attidentity::text AS attidentity, a.attgenerated::text AS attgenerated,
                pg_get_expr(d.adbin,d.adrelid) AS default,
@@ -326,8 +325,7 @@ async def inspect_schema(connection: asyncpg.Connection) -> dict[str, TableSpec]
         LEFT JOIN pg_attrdef d ON d.adrelid=c.oid AND d.adnum=a.attnum
         WHERE n.nspname='public' AND c.relkind='r' AND a.attnum>0 AND NOT a.attisdropped
         ORDER BY c.relname,a.attnum
-    """
-    )
+    """)
     for row in columns:
         sequence = ()
         serial = bool(
@@ -358,8 +356,7 @@ async def inspect_schema(connection: asyncpg.Connection) -> dict[str, TableSpec]
             row["attidentity"] + row["attgenerated"],
             sequence,
         )
-    constraints = await connection.fetch(
-        """
+    constraints = await connection.fetch("""
         SELECT c.relname, k.conname, pg_get_constraintdef(k.oid,true) AS definition,
                r.relname AS referenced, rn.nspname AS referenced_schema
         FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid
@@ -367,15 +364,13 @@ async def inspect_schema(connection: asyncpg.Connection) -> dict[str, TableSpec]
         LEFT JOIN pg_class r ON r.oid=k.confrelid
         LEFT JOIN pg_namespace rn ON rn.oid=r.relnamespace
         WHERE n.nspname='public' AND c.relkind='r'
-    """
-    )
+    """)
     for row in constraints:
         spec = actual[row["relname"]]
         spec.constraints[row["conname"]] = canonical(row["definition"])
         if row["referenced_schema"] == "public":
             spec.references.add(row["referenced"])
-    indexes = await connection.fetch(
-        """
+    indexes = await connection.fetch("""
         SELECT c.relname, x.relname AS name, am.amname, i.indisunique, i.indisvalid,
                NOT i.indnullsnotdistinct AS nulls_distinct,
                COALESCE(pg_get_expr(i.indpred,i.indrelid),'') AS predicate,
@@ -387,8 +382,7 @@ async def inspect_schema(connection: asyncpg.Connection) -> dict[str, TableSpec]
         JOIN pg_namespace n ON n.oid=c.relnamespace
         WHERE n.nspname='public' AND c.relkind='r'
           AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid=i.indexrelid)
-    """
-    )
+    """)
     for row in indexes:
         # Included columns are distinct from key columns, even if their names match.
         columns_key = tuple(canonical(value) for value in row["columns"])
